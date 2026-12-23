@@ -1,3 +1,12 @@
+# Posting Buddy beta 0.1.26
+
+Extension update for the regular 0.9.5.50 website. The bundled Garage download
+and extension/latest.json point to 0.1.26. Previous ZIP 0.1.25 remains available.
+The private photo preview's scripts are unchanged. Release label and README
+were updated. No Directory changes, web photo patch, APK, or account changes.
+Automated checks exercise the update prompt and simulated photo handling.
+A physical Chrome installation and live Marketplace transfer remain unverified.
+
 # Regular .50 promotion candidate
 
 Based on exact TEST .50 39e89f0, with regular .81 rollback 82543c1 pinned on
