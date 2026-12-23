@@ -1,15 +1,16 @@
 {
   "name": "LotKeys Facebook Posting Buddy",
   "channel": "beta",
-  "version": "0.1.25",
-  "downloadUrl": "https://raw.githubusercontent.com/MrMilo34/Lot-Keys/main/extension/releases/LotKeys-Facebook-Assistant-Beta-v0.1.25.zip",
+  "version": "0.1.26",
+  "downloadUrl": "https://raw.githubusercontent.com/MrMilo34/Lot-Keys/main/extension/releases/LotKeys-Facebook-Assistant-Beta-v0.1.26.zip",
   "releaseNotesUrl": "https://github.com/MrMilo34/Lot-Keys/tree/main/extension",
-  "publishedAt": "2026-11-04",
+  "publishedAt": "2026-12-23",
   "minimumLotKeysVersion": "0.9.4.81",
   "notes": [
-    "Fixes Update Photos on an empty Facebook photo uploader.",
-    "Reacquires the live picker after photo removals and preserves the selected video in a mixed picker.",
-    "Prepares every replacement before removing existing photos and stops safely when controls are unavailable.",
-    "Uses actual photo counts for progress; a video alone cannot satisfy Photos."
-  ]
+    "Refreshes selected previews on Sync and retries failed selected thumbnails once.",
+    "Reads cached photos first and looks up missing saved photo IDs in LotKeys.",
+    "Stops on missing or changed selections instead of substituting photos by position.",
+    "Keeps existing permissions and manual Facebook review before publishing."
+  ],
+  "sha256": "2c9e3a7a164aa28ce1f1d4da7703a241fe4e5cb0ec8d7337612453457fe6e563"
 }

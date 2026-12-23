@@ -16,8 +16,8 @@ function zipFiles(relative){
   }
   return files;
 }
-const old=zipFiles('extension/releases/LotKeys-Facebook-Assistant-Beta-v0.1.23.zip');
-const packed=zipFiles('extension/releases/LotKeys-Facebook-Assistant-Beta-v0.1.25.zip');
+const old=zipFiles('extension/releases/LotKeys-Facebook-Assistant-Beta-v0.1.25.zip');
+const packed=zipFiles('extension/releases/LotKeys-Facebook-Assistant-Beta-v0.1.26.zip');
 const fb=packed.get('facebook.js').toString();
 const helper=fb.slice(fb.indexOf('  function listingModelValue('),fb.indexOf('  const labelsForKey'));
 function name(listing){const ctx={};vm.createContext(ctx);vm.runInContext(helper,ctx);return ctx.listingModelValue(listing)}
@@ -78,15 +78,35 @@ test('unchecked Details never change the Facebook name',async()=>{
 test('a prefix-only saved name asks for manual Model completion instead of inventing profile wording',async()=>{
   const f=form(),result=await f.ctx.fill(listing({title:'2024 Lincoln'}));assert.ok(result.manualKeys.includes('model'));assert.deepEqual(f.controls.get('model').values,[]);
 });
-test('the shipped extension keeps its permissions and media/UI assets, with consistent V0.1.25 metadata',()=>{
-  const before=JSON.parse(old.get('manifest.json')),after=JSON.parse(packed.get('manifest.json'));assert.equal(after.version,'0.1.25');assert.deepEqual(after.permissions,before.permissions);assert.deepEqual(after.host_permissions,before.host_permissions);
-  for(const file of ['icon.png','sidepanel.css','sidepanel.js','vehicle-placeholder.webp'])assert.ok(packed.get(file).equals(old.get(file)),file);
-  assert.match(packed.get('background.js').toString(),/HELPER_VERSION = '0\.1\.25'/);assert.match(fb,/version:'0\.1\.25'/);assert.match(packed.get('sidepanel.html').toString(),/V0\.1\.25/);
-  const pointer=JSON.parse(fs.readFileSync(path.join(root,'extension/latest.json'),'utf8'));assert.equal(pointer.version,after.version);assert.ok(pointer.downloadUrl.endsWith('/LotKeys-Facebook-Assistant-Beta-v0.1.25.zip'));assert.match(fs.readFileSync(path.join(root,'index.html'),'utf8'),/BUNDLED_POST_BUDDY_VERSION = '0\.1\.25'/);
+test('the shipped extension keeps its permissions and media/UI assets, with consistent V0.1.26 metadata',()=>{
+  const before=JSON.parse(old.get('manifest.json')),after=JSON.parse(packed.get('manifest.json'));assert.equal(after.version,'0.1.26');assert.deepEqual(after.permissions,before.permissions);assert.deepEqual(after.host_permissions,before.host_permissions);
+  for(const file of ['icon.png','sidepanel.css','vehicle-placeholder.webp'])assert.ok(packed.get(file).equals(old.get(file)),file);
+  assert.match(packed.get('background.js').toString(),/HELPER_VERSION = '0\.1\.26'/);assert.match(fb,/version:'0\.1\.26'/);assert.match(packed.get('sidepanel.html').toString(),/V0\.1\.26/);
+  const pointer=JSON.parse(fs.readFileSync(path.join(root,'extension/latest.json'),'utf8'));assert.equal(pointer.version,after.version);assert.ok(pointer.downloadUrl.endsWith('/LotKeys-Facebook-Assistant-Beta-v0.1.26.zip'));assert.match(fs.readFileSync(path.join(root,'index.html'),'utf8'),/BUNDLED_POST_BUDDY_VERSION = '0\.1\.26'/);
 });
 test('Garage reports the bundled version it actually downloads when a saved release pointer is older',async()=>{
   const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),source=html.slice(html.indexOf('async function openPostBuddyDownload('),html.indexOf('const LISTING_PROFILE_RETENTION_MS'));
-  const bundle='https://example.test/extension/releases/LotKeys-Facebook-Assistant-Beta-v0.1.25.zip',links=[],notices=[];
-  const ctx={URL,location:{href:'https://example.test/'},BUNDLED_POST_BUDDY_ZIP_URL:bundle,BUNDLED_POST_BUDDY_VERSION:'0.1.25',resolvePostBuddyDownloadUrl:async()=>({url:'https://example.test/old.zip',version:'0.1.23'}),fetch:async url=>{assert.equal(url,bundle);return{ok:true,blob:async()=>new Blob([packed.get('manifest.json')])}},document:{body:{appendChild:x=>links.push(x)},createElement:()=>({click(){},remove(){}})},setTimeout:()=>{},showPostBuddyNotice:x=>notices.push(x),alert:x=>{throw Error(x)}};
-  vm.createContext(ctx);vm.runInContext(source,ctx);await ctx.openPostBuddyDownload('https://example.test/latest.json');assert.equal(links[0].download,'LotKeys-Facebook-Assistant-Beta-v0.1.25.zip');assert.ok(notices[0].includes('V0.1.25'));
+  const bundle='https://example.test/extension/releases/LotKeys-Facebook-Assistant-Beta-v0.1.26.zip',links=[],notices=[];
+  const ctx={URL,location:{href:'https://example.test/'},BUNDLED_POST_BUDDY_ZIP_URL:bundle,BUNDLED_POST_BUDDY_VERSION:'0.1.26',resolvePostBuddyDownloadUrl:async()=>({url:'https://example.test/old.zip',version:'0.1.23'}),fetch:async url=>{assert.equal(url,bundle);return{ok:true,blob:async()=>new Blob([packed.get('manifest.json')])}},document:{body:{appendChild:x=>links.push(x)},createElement:()=>({click(){},remove(){}})},setTimeout:()=>{},showPostBuddyNotice:x=>notices.push(x),alert:x=>{throw Error(x)}};
+  vm.createContext(ctx);vm.runInContext(source,ctx);await ctx.openPostBuddyDownload('https://example.test/latest.json');assert.equal(links[0].download,'LotKeys-Facebook-Assistant-Beta-v0.1.26.zip');assert.ok(notices[0].includes('V0.1.26'));
+});
+
+// Use each shipped panel's actual comparison and URL validation code.
+for(const [bundle,updating] of [[old,true],[packed,false]])test('Check for update on '+(updating?'previous':'current')+' Posting Buddy',async()=>{
+  const panel=bundle.get('sidepanel.js').toString(),version=JSON.parse(bundle.get('manifest.json')).version;
+  const pointer=JSON.parse(fs.readFileSync(path.join(root,'extension/latest.json'),'utf8'));
+  const nodes={},opened=[],ctx={CURRENT_EXTENSION_VERSION:version,$:key=>nodes[key]??={},chrome:{tabs:{create:({url})=>opened.push(url)}},
+    fetch:async(url,opts)=>{assert.equal(url,'https://raw.githubusercontent.com/MrMilo34/Lot-Keys/main/extension/latest.json');assert.equal(opts.cache,'no-store');return {ok:true,json:async()=>pointer}}};
+  vm.createContext(ctx);
+  const constants=panel.split('\n').filter(line=>/^const (UPDATE_MANIFEST_URL|TRUSTED_UPDATE_PREFIXES)=/.test(line)).join('\n');
+  vm.runInContext(constants+'\n'+panel.slice(panel.indexOf('function compareVersions('),panel.indexOf('async function savePostingSession(')),ctx);
+  await ctx.checkForExtensionUpdate();
+  assert.equal(nodes['#download-update'].hidden,!updating);
+  if(updating){
+    assert.equal(nodes['#download-update'].textContent,'Download V0.1.26');
+    nodes['#download-update'].onclick();
+    assert.deepEqual(opened,[pointer.downloadUrl]);
+    const zip=fs.readFileSync(path.join(root,'extension/releases',path.basename(pointer.downloadUrl)));
+    assert.equal(require('node:crypto').createHash('sha256').update(zip).digest('hex'),pointer.sha256);
+  }else assert.match(nodes['#update-status'].textContent,/V0\.1\.26 is the newest release/);
 });
